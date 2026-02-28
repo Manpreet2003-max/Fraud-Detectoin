@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Fraud Detection (CSV)</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="box">
+        <h1>💳 Fraud Detection System</h1>
+        <p class="sub">Upload a CSV (Time, V1..V28, Amount) to detect fraud.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Analyze CSV</button>
+        </form>
+
+        {% if error %}
+        <p class="error">❌ {{ error }}</p>
+        {% endif %} {% if result %}
+        <div class="card">
+            <h2>✅ Results</h2>
+            <p><b>Total Transactions:</b> {{ result.total }}</p>
+            <p><b>Safe:</b> {{ result.safe }}</p>
+            <p><b>Fraud:</b> {{ result.fraud }}</p>
+            <p><b>Fraud %:</b> {{ result.fraud_pct }}%</p>
+
+            <a class="download" href="/download-report">⬇ Download Report CSV</a>
+        </div>
+        {% endif %} {% if charts %}
+        <div class="card">
+            <h2>📊 Dashboard</h2>
+
+            <p><b>Safe vs Fraud</b></p>
+            <img class="chart" src="data:image/png;base64,{{ charts.bar }}" alt="bar chart" />
+
+            <p><b>Probability Distribution</b></p>
+            <img class="chart" src="data:image/png;base64,{{ charts.hist }}" alt="hist chart" />
+        </div>
+        {% endif %} {% if top_rows %}
+        <div class="card">
+            <h2>🚨 Top Suspicious Transactions</h2>
+            <table>
+                <tr>
+                    <th>Time</th>
+                    <th>Amount</th>
+                    <th>Risk %</th>
+                    <th>Prediction</th>
+                </tr>
+                {% for r in top_rows %}
+                <tr>
+                    <td>{{ r.Time }}</td>
+                    <td>{{ r.Amount }}</td>
+                    <td>{{ r.fraud_probability }}</td>
+                    <td>{{ "Fraud" if r.prediction==1 else "Safe" }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
